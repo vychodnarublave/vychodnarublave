@@ -25,6 +25,7 @@ export default {
       if (m === "GET" && p === "/") return page(env);
       if (m === "GET" && p === "/admin") return await admin(env, url);
       if (m === "GET" && p === "/admin/dl") return await download(env, url);
+      if (m === "POST" && p === "/admin/del") return await remove(env, url);
       return new Response("Nenájdené", { status: 404 });
     } catch (e) {
       return json({ error: "Chyba servera: " + ((e && e.message) || e) }, 500);
@@ -256,7 +257,8 @@ async function admin(env, url) {
   <td>${esc(i.miesto)}</td>
   <td class="p">${esc(i.popis)}</td>
   <td>${esc(i.nick)}<br><small>${esc(i.email)}</small></td>
-  <td>${fmtSize(i.size || 0)}<br><a href="/admin/dl?t=${tok}&key=${encodeURIComponent(i.key)}">Stiahnuť</a></td>
+  <td>${fmtSize(i.size || 0)}<br><a href="/admin/dl?t=${tok}&key=${encodeURIComponent(i.key)}">Stiahnuť</a>
+  <form method="post" action="/admin/del?t=${tok}&id=${encodeURIComponent(i.id)}" onsubmit="return confirm('Naozaj zmazať video ${esc(i.id)}? Nedá sa to vrátiť.')"><button class="del">Zmazať</button></form></td>
 </tr>`
     )
     .join("");
@@ -267,13 +269,24 @@ body{margin:0;padding:24px;background:#0f1115;color:#e9ecf1;font:14px/1.45 syste
 h1{margin:0 0 4px}.s{color:#9aa3b2;margin-bottom:16px}
 table{width:100%;border-collapse:collapse;background:#181b22;border-radius:12px;overflow:hidden}
 th,td{padding:10px;border-bottom:1px solid #2a2f3a;text-align:left;vertical-align:top}
-th{background:#20242d}small{color:#9aa3b2}a{color:#ff8a1f}.p{max-width:360px;white-space:pre-wrap}
+th{background:#20242d}.del{margin-top:8px;padding:6px 10px;border:1px solid #ff6b6b;border-radius:8px;background:none;color:#ff6b6b;font:inherit;cursor:pointer}small{color:#9aa3b2}a{color:#ff8a1f}.p{max-width:360px;white-space:pre-wrap}
 </style></head><body>
 <h1>Prijaté videá (${items.length})</h1>
 <div class="s">Využité miesto: ${fmtSize(used)} z ${limit} GB</div>
 <table><tr><th>Číslo / prijaté</th><th>Dátum</th><th>Miesto</th><th>Popis</th><th>Autor</th><th>Video</th></tr>
 ${rows || '<tr><td colspan="6">Zatiaľ nič.</td></tr>'}</table></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+}
+
+async function remove(env, url) {
+  if (!authed(env, url)) return new Response("Prístup zamietnutý", { status: 401 });
+  const id = url.searchParams.get("id");
+  if (!validId(id)) return new Response("Zlá požiadavka", { status: 400 });
+  const r = await env.VIDEA.get(`info/${id}.json`);
+  const info = r ? await r.json().catch(() => null) : null;
+  if (info && validKey(info.key, id)) await env.VIDEA.delete(info.key);
+  await env.VIDEA.delete(`info/${id}.json`);
+  return Response.redirect(new URL("/admin?t=" + encodeURIComponent(url.searchParams.get("t")), url).toString(), 303);
 }
 
 async function download(env, url) {
