@@ -50,10 +50,14 @@ content:
             label: Odkaz
             type: string
             required: true
-      - name: formular
-        label: Odkaz na formulár na posielanie videí
+      - name: upload_api
+        label: Adresa Cloudflare Workera na nahrávanie videí
         type: string
-        description: Keď je prázdne, tlačidlo „Otvoriť formulár“ nikam nevedie.
+        description: Napr. https://dashcam.tvoje-meno.workers.dev – formulár na stránke posli.html nahráva videá sem.
+      - name: formular
+        label: Iný formulár (nepovinné)
+        type: string
+        description: Nechaj prázdne, aby tlačidlo viedlo na formulár na tomto webe (posli.html).
 
   - name: texty
     label: Texty na webe

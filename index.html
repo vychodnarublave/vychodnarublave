@@ -162,9 +162,8 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
       <h2 data-t="posli_nadpis">Natočila tvoja kamera niečo podobné?</h2>
       <p style="margin-top:16px;font-size:18px" data-t="posli_text">Pošli video z dashcamu a možno ho uvidíš v ďalšom diele. Stačí súbor, miesto a pár slov, čo sa stalo.</p>
       <div class="cta" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
-        <a class="btn k" href="#posli" id="sendlink">Otvoriť formulár</a>
+        <a class="btn k" href="posli.html" id="sendlink">Poslať video</a>
       </div>
-      <p class="note" style="margin-top:12px" id="sendnote">Odkaz na formulár na posielanie videí doplníme.</p>
     </div>
     <ol class="steps" id="kroky">
       <li>Nahraj video (MP4, MOV a ďalšie formáty z autokamier)</li>
@@ -248,7 +247,7 @@ function renderAll(){
   $("soc").innerHTML=(O.siete||[]).filter(x=>safe(x.odkaz)).map(x=>`<a href="${esc(x.odkaz)}" target="_blank" rel="noopener">${ICON[kind(x.odkaz)]}<span>${esc(x.nazov||"Odkaz")}<small>${esc(handle(x.odkaz))}</small></span></a>`).join("");
   document.querySelectorAll("[data-t]").forEach(e=>{const v=T[e.dataset.t];if(typeof v==="string"&&v.trim())e.textContent=v});
   if(Array.isArray(T.posli_kroky)&&T.posli_kroky.length)$("kroky").innerHTML=T.posli_kroky.map(k=>`<li>${esc(k)}</li>`).join("");
-  if(safe(O.formular)){$("sendlink").href=O.formular;$("sendlink").target="_blank";$("sendnote").hidden=true}
+  if(safe(O.formular)){$("sendlink").href=O.formular;$("sendlink").target="_blank"}
   render();
 }
 function open(n){

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="sk"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pošli video – Východňar u Blave</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,900&family=Barlow:wght@400;500;600&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0f;--card:#17171b;--line:#2a2a30;--txt:#f4f4f2;--mut:#a9a9b0;--acc:#ffd400;--ok:#3ccf7a;--err:#ff6b6b}
+*{box-sizing:border-box}
+html{background:#0d0d0f}body{min-height:100vh;background-repeat:no-repeat!important}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -220px,rgba(255,42,42,.22),transparent),var(--bg);color:var(--txt);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:36px 16px 64px}
+h1{font:italic 900 clamp(34px,6vw,48px)/1.02 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase;margin:0 0 10px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:24px;text-decoration:none;color:var(--txt)}
+.top img{width:52px}
+.top span{font:italic 900 22px/1 "Barlow Condensed",Impact,sans-serif;text-transform:uppercase}.top b{color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:30px 16px;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--acc);background:rgba(255,212,0,.06)}
+.drop input{display:none}
+.big{font-size:18px;font-weight:600;word-break:break-word}
+.bar{height:10px;background:#0b0d11;border-radius:99px;overflow:hidden;margin:16px 0 6px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb000,#ffd400);transition:width .3s}
+.stat{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;gap:8px;flex-wrap:wrap}
+label.f{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+input[type=text],input[type=email],input[type=date],textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1218;color:var(--txt);font:inherit;color-scheme:dark}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:14px;cursor:pointer}
+.chk input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--acc)}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#111;font:600 17px Barlow,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.msg{margin-top:10px;font-size:14px;min-height:1px}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.resume{background:#2a2508;border-color:#5a4d10;font-size:15px}
+.off{background:#2a1010;border-color:#5a1a1a}
+.done{text-align:center}
+.done .num{font-size:32px;font-weight:700;color:var(--acc);letter-spacing:1px;margin:6px 0 10px}
+.foot{color:var(--mut);font-size:13px;text-align:center;margin-top:24px}
+a{color:var(--acc)}
+.hidden{display:none}
+</style></head>
+<body><div class="wrap">
+<a class="top" href="./"><img src="img/logo-vianoce.png" alt="" width="52" height="52"><span>Východňar <b>u Blave</b></span></a>
+<h1>Pošli mi video z dashcamu</h1>
+<div id="offBox" class="card off hidden">Formulár ešte nie je pripojený na úložisko. Skús to prosím neskôr.</div>
+<p class="sub">Zažil si na ceste niečo zaujímavé? Pošli mi záznam a možno sa objaví vo videu na
+<a href="https://www.instagram.com/vychodnar.u.blave" target="_blank" rel="noopener">Východňar u Blave</a>.</p>
+
+<div id="resumeBox" class="card resume hidden"></div>
+
+<form id="form" novalidate>
+<div class="card">
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept="video/*,.mts,.m2ts,.mkv,.zip">
+    <div class="big" id="dropTitle">Klikni a vyber video</div>
+    <div class="hint" id="dropHint">alebo ho sem pretiahni · max. 4 GB · z mobilu aj z PC</div>
+  </label>
+  <div id="prog" class="hidden">
+    <div class="bar"><i id="barI"></i></div>
+    <div class="stat"><span id="pct">0 %</span><span id="speed"></span><span id="eta"></span></div>
+  </div>
+  <div class="msg" id="upMsg"></div>
+  <p class="hint">💡 Pošli prosím len úsek s incidentom (stačí 30 s – 1 min), nie celú jazdu.
+  Kým sa video nahráva, môžeš vypĺňať formulár.</p>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div><label class="f" for="datum">Dátum</label><input type="date" id="datum"></div>
+    <div><label class="f" for="cas">Čas incidentu vo videu *</label><input type="text" id="cas" placeholder="napr. 2:30"></div>
+  </div>
+  <label class="f" for="miesto">Miesto</label>
+  <input type="text" id="miesto" placeholder="napr. Bratislava, Prístavný most">
+  <label class="f" for="popis">Čo sa stalo?</label>
+  <textarea id="popis" placeholder="Stručne opíš situáciu…"></textarea>
+  <div class="row">
+    <div><label class="f" for="email">E-mail</label><input type="email" id="email" placeholder="ty@email.sk">
+      <div class="hint">Len aby som ti dal vedieť, keď video použijem.</div></div>
+    <div><label class="f" for="nick">Meno / nick do videa</label><input type="text" id="nick" placeholder="nepovinné">
+      <div class="hint">Ak chceš byť vo videu spomenutý.</div></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="suhlas">
+    <span>Potvrdzujem, že video som natočil ja (alebo mám súhlas autora), a súhlasím, aby ho Východňar u Blave
+    bezplatne použil, upravil a zverejnil, aj v speňažených videách na YouTube, TikToku a Instagrame. *</span></label>
+  <button type="submit" id="send">Odoslať video</button>
+  <div class="msg" id="sendMsg"></div>
+</div>
+</form>
+
+<div id="doneBox" class="card done hidden">
+  <div class="big">✅ Hotovo, ďakujem!</div>
+  <p>Číslo tvojho videa:</p>
+  <div class="num" id="doneId"></div>
+  <p class="hint">Ak ho použijem a nechal si e-mail, dám ti vedieť.</p>
+  <button type="button" onclick="location.reload()">Poslať ďalšie video</button>
+</div>
+
+<p class="foot">Viac videí pošli po jednom – každé dostane vlastné číslo.<br>
+E-mail nikomu neposkytnem. Nepoužité klipy sa automaticky mažú po 90 dňoch.</p>
+</div>
+
+<script>
+var API = "";
+var MAX_GB = 4, MAX_BYTES = MAX_GB * 1073741824;
+var PARALLEL = 3, LS = "dashcam_upload_v1";
+var st = null, uploading = false, uploadDone = false, wantSend = false, sent = false;
+var inflight = {}, lastT = 0, lastB = 0, speed = 0;
+function $(id){ return document.getElementById(id); }
+
+function fmt(b){ return b >= 1073741824 ? (b/1073741824).toFixed(2) + " GB" : (b/1048576).toFixed(1) + " MB"; }
+function escapeHtml(s){ var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function upMsg(t, cls){ var e = $("upMsg"); e.textContent = t || ""; e.className = "msg" + (cls ? " " + cls : ""); }
+function sendMsg(t, cls){ var e = $("sendMsg"); e.textContent = t || ""; e.className = "msg" + (cls ? " " + cls : ""); }
+function save(){ try{ localStorage.setItem(LS, JSON.stringify({sig:st.sig,name:st.name,size:st.size,id:st.id,key:st.key,uploadId:st.uploadId,partSize:st.partSize,parts:st.parts})); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(LS) || "null"); }catch(e){ return null; } }
+function clearSaved(){ try{ localStorage.removeItem(LS); }catch(e){} }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+async function api(path, body){
+  if(!API) throw new Error("Formulár ešte nie je pripojený.");
+  var r = await fetch(API + path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  var j = {}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok){ var err = new Error(j.error || ("Chyba " + r.status)); err.status = r.status; throw err; }
+  return j;
+}
+
+// nedokončené nahrávanie z minula
+(function(){
+  var s = load(); if(!s || !s.size) return;
+  var total = Math.ceil(s.size / s.partSize), done = Object.keys(s.parts || {}).length;
+  var b = $("resumeBox"); b.classList.remove("hidden");
+  b.innerHTML = "<b>Máš nedokončené nahrávanie</b><br>" + escapeHtml(s.name) + " – " + Math.floor(done/total*100) +
+    " %. Vyber ten istý súbor znova a nahrávanie bude pokračovať tam, kde skončilo.";
+})();
+
+$("file").addEventListener("change", function(){ if(this.files[0]) pick(this.files[0]); this.value = ""; });
+var drop = $("drop");
+drop.addEventListener("dragover", function(e){ e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", function(){ drop.classList.remove("over"); });
+drop.addEventListener("drop", function(e){ e.preventDefault(); drop.classList.remove("over");
+  if(e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+
+async function pick(file){
+  if(uploading){ upMsg("Počkaj, kým sa dokončí aktuálne nahrávanie.", "err"); return; }
+  if(file.size > MAX_BYTES){ upMsg("Súbor má " + fmt(file.size) + ", maximum je " + MAX_GB + " GB. Vystrihni prosím len úsek s incidentom.", "err"); return; }
+  $("dropTitle").textContent = file.name;
+  $("dropHint").textContent = fmt(file.size);
+  $("prog").classList.remove("hidden");
+  upMsg("");
+  var sig = file.name + "|" + file.size + "|" + file.lastModified;
+  var s = load();
+  uploading = true; uploadDone = false; speed = 0;
+  try{
+    if(s && s.sig === sig){ st = s; st.file = file; upMsg("Pokračujem v nahrávaní…"); }
+    else{
+      if(s){ api("/api/abort", {key:s.key, uploadId:s.uploadId}).catch(function(){}); clearSaved(); }
+      await createNew(file, sig);
+    }
+    $("resumeBox").classList.add("hidden");
+    await runUpload();
+  }catch(e){
+    uploading = false; upMsg(e.message, "err");
+    if(wantSend){ wantSend = false; $("send").disabled = false; sendMsg(""); }
+  }
+}
+
+async function createNew(file, sig){
+  var r = await api("/api/create", {name:file.name, size:file.size, type:file.type});
+  st = {sig:sig, name:file.name, size:file.size, id:r.id, key:r.key, uploadId:r.uploadId, partSize:r.partSize, parts:{}, file:file};
+  save();
+}
+
+function partLen(n){ return Math.min(st.partSize, st.size - (n-1)*st.partSize); }
+function doneBytes(){ var b = 0; for(var k in st.parts) b += partLen(+k); return b; }
+
+function updateProgress(){
+  if(!st) return;
+  var b = doneBytes(); for(var k in inflight) b += inflight[k];
+  if(uploadDone) b = st.size;
+  var p = Math.min(100, b / st.size * 100);
+  $("barI").style.width = p + "%";
+  $("pct").textContent = Math.floor(p) + " %  (" + fmt(b) + " / " + fmt(st.size) + ")";
+  var now = Date.now();
+  if(now - lastT > 1000){
+    var cur = (b - lastB) / ((now - lastT) / 1000);
+    if(cur >= 0) speed = speed ? speed * 0.7 + cur * 0.3 : cur;
+    lastT = now; lastB = b;
+  }
+  if(uploadDone){ $("speed").textContent = ""; $("eta").textContent = ""; return; }
+  $("speed").textContent = speed > 0 ? fmt(speed) + "/s" : "";
+  if(speed > 1000){
+    var s = Math.round((st.size - b) / speed);
+    $("eta").textContent = "zostáva " + (s >= 60 ? Math.floor(s/60) + " min " : "") + (s % 60) + " s";
+  }
+}
+
+async function runUpload(){
+  var total = Math.ceil(st.size / st.partSize), queue = [], restart = false;
+  for(var n = 1; n <= total; n++) if(!st.parts[n]) queue.push(n);
+  inflight = {}; lastT = Date.now(); lastB = doneBytes(); updateProgress();
+  async function worker(){
+    while(queue.length && !restart){
+      var n = queue.shift();
+      try{ await partWithRetry(n); }
+      catch(e){ if(e.status === 409){ restart = true; } else throw e; }
+    }
+  }
+  var ws = []; for(var i = 0; i < PARALLEL; i++) ws.push(worker());
+  await Promise.all(ws);
+  if(restart){
+    clearSaved(); upMsg("Predchádzajúce nahrávanie vypršalo, začínam odznova…");
+    await createNew(st.file, st.sig); return runUpload();
+  }
+  uploading = false; uploadDone = true; updateProgress();
+  upMsg("✅ Video je nahrané." + (wantSend ? "" : " Vyplň formulár a klikni na Odoslať."), "ok");
+  if(wantSend) finalize();
+}
+
+async function partWithRetry(n){
+  var wait = 1000;
+  while(true){
+    try{
+      var etag = await sendPart(n);
+      delete inflight[n]; st.parts[n] = etag; save(); updateProgress();
+      if($("upMsg").dataset.retry === "1"){ $("upMsg").dataset.retry = ""; upMsg(""); }
+      return;
+    }catch(e){
+      delete inflight[n];
+      if(e.status && e.status < 500 && e.status !== 429) throw e;
+      upMsg("Pripojenie vypadlo, skúšam znova… Nechaj stránku otvorenú."); $("upMsg").dataset.retry = "1";
+      await sleep(wait); wait = Math.min(wait * 2, 15000);
+    }
+  }
+}
+
+function sendPart(n){
+  return new Promise(function(resolve, reject){
+    var start = (n-1) * st.partSize;
+    var blob = st.file.slice(start, start + partLen(n));
+    var x = new XMLHttpRequest();
+    x.open("PUT", API + "/api/part?key=" + encodeURIComponent(st.key) + "&uploadId=" + encodeURIComponent(st.uploadId) + "&part=" + n);
+    x.timeout = 300000;
+    x.upload.onprogress = function(e){ inflight[n] = e.loaded; updateProgress(); };
+    x.onload = function(){
+      var j = {}; try{ j = JSON.parse(x.responseText); }catch(e){}
+      if(x.status === 200 && j.etag) resolve(j.etag);
+      else { var er = new Error(j.error || ("Chyba " + x.status)); er.status = x.status; reject(er); }
+    };
+    x.onerror = function(){ reject(new Error("Chyba siete")); };
+    x.ontimeout = function(){ reject(new Error("Vypršal čas")); };
+    x.send(blob);
+  });
+}
+
+$("form").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!st){ sendMsg("Najprv vyber video.", "err"); return; }
+  if(!$("cas").value.trim()){ sendMsg("Vyplň čas incidentu vo videu (napr. 2:30).", "err"); $("cas").focus(); return; }
+  var em = $("email").value.trim();
+  if(em && em.indexOf("@") < 1){ sendMsg("E-mail nevyzerá správne.", "err"); $("email").focus(); return; }
+  if(!$("suhlas").checked){ sendMsg("Treba potvrdiť súhlas so zverejnením.", "err"); return; }
+  if(!uploading && !uploadDone){ sendMsg("Nahrávanie sa nepodarilo, vyber video znova.", "err"); return; }
+  wantSend = true; $("send").disabled = true;
+  if(uploadDone) finalize();
+  else sendMsg("Odošle sa automaticky hneď, ako sa video dorazí nahrávať. Nechaj stránku otvorenú.");
+});
+
+async function finalize(){
+  sendMsg("Odosielam…");
+  try{
+    var parts = Object.keys(st.parts).map(function(k){ return {partNumber:+k, etag:st.parts[k]}; });
+    var r = await api("/api/complete", {id:st.id, key:st.key, uploadId:st.uploadId, parts:parts, meta:{
+      datum:$("datum").value, cas:$("cas").value, miesto:$("miesto").value, popis:$("popis").value,
+      email:$("email").value, nick:$("nick").value, suhlas:$("suhlas").checked }});
+    sent = true; clearSaved();
+    $("form").classList.add("hidden");
+    $("doneId").textContent = r.id;
+    $("doneBox").classList.remove("hidden");
+    window.scrollTo(0, 0);
+  }catch(e){
+    wantSend = false; $("send").disabled = false; sendMsg(e.message, "err");
+  }
+}
+
+window.addEventListener("beforeunload", function(e){
+  if(uploading || (uploadDone && !sent)){ e.preventDefault(); e.returnValue = ""; }
+});
+// adresa Workera z administrácie (data/odkazy.json -> upload_api)
+fetch("data/odkazy.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(o){
+  API = String((o && o.upload_api) || "").trim().replace(/\/+$/,"");
+  if(!/^https:\/\//.test(API)){ API = ""; }
+  if(!API){ $("offBox").classList.remove("hidden"); $("send").disabled = true; }
+}).catch(function(){ $("offBox").classList.remove("hidden"); });
+</script>
+</body></html>
