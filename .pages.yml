@@ -1,0 +1,48 @@
+# Nastavenie administrácie Pages CMS (https://app.pagescms.org)
+media:
+  input: img
+  output: img
+
+content:
+  - name: videa
+    label: Videá
+    type: file
+    path: data/videa.json
+    list: true
+    fields:
+      - name: cislo
+        label: Číslo dielu
+        type: number
+        required: true
+      - name: nazov
+        label: Názov
+        type: string
+        required: true
+      - name: popis
+        label: Krátky popis
+        type: text
+      - name: nahlad
+        label: Náhľad (obrázok 9:16)
+        type: image
+        required: true
+      - name: odkaz
+        label: Odkaz na video (YouTube Shorts alebo TikTok)
+        type: string
+
+  - name: odkazy
+    label: Sociálne siete a formulár
+    type: file
+    path: data/odkazy.json
+    fields:
+      - name: youtube
+        label: YouTube
+        type: string
+      - name: tiktok
+        label: TikTok
+        type: string
+      - name: instagram
+        label: Instagram (prázdne = nezobrazí sa)
+        type: string
+      - name: formular
+        label: Odkaz na formulár na posielanie videí
+        type: string
