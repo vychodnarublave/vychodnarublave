@@ -1,6 +1,17 @@
 {
-  "youtube": "https://www.youtube.com/@V%C3%BDchod%C5%88arUBlave",
-  "tiktok": "https://www.tiktok.com/@vychodnar.u.blave",
-  "instagram": "https://www.instagram.com/vychodnar.u.blave/",
+  "siete": [
+    {
+      "nazov": "YouTube",
+      "odkaz": "https://www.youtube.com/@V%C3%BDchod%C5%88arUBlave"
+    },
+    {
+      "nazov": "TikTok",
+      "odkaz": "https://www.tiktok.com/@vychodnar.u.blave"
+    },
+    {
+      "nazov": "Instagram",
+      "odkaz": "https://www.instagram.com/vychodnar.u.blave/"
+    }
+  ],
   "formular": ""
 }

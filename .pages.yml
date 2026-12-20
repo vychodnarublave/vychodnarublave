@@ -1,4 +1,4 @@
-# Nastavenie administrácie Pages CMS (https://app.pagescms.org)
+# Administrácia webu – Pages CMS (https://app.pagescms.org)
 media:
   input: img
   output: img
@@ -14,6 +14,7 @@ content:
         label: Číslo dielu
         type: number
         required: true
+        description: Podľa čísla sa videá zoradia. Najvyššie číslo je najnovšie.
       - name: nazov
         label: Názov
         type: string
@@ -22,27 +23,68 @@ content:
         label: Krátky popis
         type: text
       - name: nahlad
-        label: Náhľad (obrázok 9:16)
+        label: Náhľad (obrázok na výšku 9:16)
         type: image
         required: true
       - name: odkaz
-        label: Odkaz na video (YouTube Shorts alebo TikTok)
+        label: Odkaz na video
         type: string
+        description: Odkaz na YouTube Shorts alebo TikTok video. Prehrá sa priamo na webe.
 
   - name: odkazy
     label: Sociálne siete a formulár
     type: file
     path: data/odkazy.json
     fields:
-      - name: youtube
-        label: YouTube
-        type: string
-      - name: tiktok
-        label: TikTok
-        type: string
-      - name: instagram
-        label: Instagram (prázdne = nezobrazí sa)
-        type: string
+      - name: siete
+        label: Sociálne siete
+        type: object
+        list: true
+        description: Ikona sa vyberie sama podľa odkazu (YouTube, TikTok, Instagram, Facebook, X, Twitch, Discord, inak všeobecná).
+        fields:
+          - name: nazov
+            label: Názov
+            type: string
+            required: true
+          - name: odkaz
+            label: Odkaz
+            type: string
+            required: true
       - name: formular
         label: Odkaz na formulár na posielanie videí
+        type: string
+        description: Keď je prázdne, tlačidlo „Otvoriť formulár“ nikam nevedie.
+
+  - name: texty
+    label: Texty na webe
+    type: file
+    path: data/texty.json
+    fields:
+      - name: stitok
+        label: Žltý štítok hore
+        type: string
+      - name: nadpis
+        label: Hlavný nadpis
+        type: string
+      - name: uvod
+        label: Úvodný text pod nadpisom
+        type: text
+      - name: posli_nadpis
+        label: Sekcia „Pošli video“ – nadpis
+        type: string
+      - name: posli_text
+        label: Sekcia „Pošli video“ – text
+        type: text
+      - name: posli_kroky
+        label: Sekcia „Pošli video“ – kroky
+        type: string
+        list: true
+      - name: sleduj_nadpis
+        label: Sekcia „Sleduj“ – nadpis
+        type: string
+      - name: sleduj_text
+        label: Sekcia „Sleduj“ – text
+        type: text
+      - name: paticka
+        label: Text v pätičke
         type: string
